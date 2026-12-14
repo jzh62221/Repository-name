@@ -20,7 +20,7 @@ export default {
    const room = url.pathname.split("/").pop().toUpperCase();
    const stub = env.ROOMS.get(env.ROOMS.idFromName(room));
    const body = await req.json().catch(()=>({}));
-   return stub.fetch("https://room"+url.pathname+url.search,{method:req.method,headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+   const endpoint = url.pathname.split("/").pop();\n   return stub.fetch("https://room/"+endpoint+url.search,{method:req.method,headers:{"content-type":"application/json"},body:req.method==="GET"?undefined:JSON.stringify(body)});
   }
   if (url.pathname === "/ws") {
    const room = (url.searchParams.get("room")||"").toUpperCase();
@@ -77,7 +77,7 @@ export class GameRoom {
    this.state.phase="playing"; this.state.turn=0; this.state.votes={}; await this.save(); await this.broadcast(); return Response.json({ok:true});
   }
   if(url.pathname==="/vote" && req.method==="POST"){
-   const b=await req.json(); if(!this.auth(b)||this.state.phase!=="voting") return new Response("当前不能投票",{status:403});
+   const b=await req.json(); const voter=this.state?.players.find(p=>p.id===b.playerId&&p.token===b.token&&p.alive); if(!voter||this.state.phase!=="voting") return new Response("当前不能投票",{status:403});
    if(!this.state.players.find(p=>p.id===b.target&&p.alive)) return new Response("目标无效",{status:400});
    this.state.votes[b.playerId]=b.target;
    const alive=this.state.players.filter(p=>p.alive);
