@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: party-room-undercover
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: unzip -o undercover-party-room-v2.zip -d . && cd undercover-mobile && npm install --omit=dev
+    startCommand: cd undercover-mobile && npm start
+    healthCheckPath: /health
+    numInstances: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
