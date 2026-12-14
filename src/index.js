@@ -17,10 +17,12 @@ export default {
    return json({room,playerId,token});
   }
   if (url.pathname.startsWith("/api/room/")) {
-   const room = url.pathname.split("/").pop().toUpperCase();
+   const parts = url.pathname.split("/");
+   const room = (parts[3]||"").toUpperCase();
+   const endpoint = parts[4]||"";
    const stub = env.ROOMS.get(env.ROOMS.idFromName(room));
-   const body = await req.json().catch(()=>({}));
-   const endpoint = url.pathname.split("/").pop();\n   return stub.fetch("https://room/"+endpoint+url.search,{method:req.method,headers:{"content-type":"application/json"},body:req.method==="GET"?undefined:JSON.stringify(body)});
+   const body = req.method==="GET" ? undefined : await req.text();
+   return stub.fetch("https://room/"+endpoint+url.search,{method:req.method,headers:{"content-type":"application/json"},body});
   }
   if (url.pathname === "/ws") {
    const room = (url.searchParams.get("room")||"").toUpperCase();
